@@ -74,3 +74,33 @@ export const loginUser = async (credentials: {
     clearTimeout(timer);
   }
 };
+
+export const refreshBooksToken = async (refreshToken: string) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+
+  try {
+    const response = await fetch(`${url}/refresh-books-token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        refreshToken,
+      }),
+      signal: controller.signal,
+    });
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok) {
+      throw Object.assign(new Error(data?.message ?? "Refresh failed!"), {
+        name: data?.error ?? "REFRESH FAILED",
+        status: response.status,
+      });
+    }
+
+    return data as { accessToken: string; refreshToken: string };
+  } finally {
+    clearTimeout(timer);
+  }
+};

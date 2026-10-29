@@ -17,6 +17,7 @@ import { emailSchema, passwordSchema } from "../util/schemas";
 import { useNavigation } from "@react-navigation/native";
 import { AppNavigationProp } from "../types/navigation";
 import { AuthContext } from "../store/AuthContext";
+import { getItemAsync, setItemAsync } from "expo-secure-store";
 
 type LoginForm = z.infer<typeof loginSchema>;
 
@@ -45,9 +46,8 @@ const LoginScreen = () => {
   const onSubmit = async (values: LoginForm) => {
     try {
       setShowPassword(false);
-      const { token, refreshToken } = await loginUser(values);
-      await signIn(token);
-      console.log("RefreshToken: ", refreshToken);
+      const { accessToken, refreshToken } = await loginUser(values);
+      await signIn(accessToken, refreshToken);
     } catch (error) {
       resetField("password");
       Alert.alert(`Error: ${error.name}`, error.message);

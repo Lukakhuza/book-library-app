@@ -1,57 +1,85 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Props } from "../types/basic";
-import { deleteItemAsync, getItemAsync, setItemAsync } from "expo-secure-store";
-import * as x from "jwt-decode";
+import {
+  deleteItemAsync,
+  getItem,
+  getItemAsync,
+  setItemAsync,
+} from "expo-secure-store";
 import { isTokenExpired } from "../util/helperFunctions";
+import { refreshBooksToken } from "../api/users.api";
 
 type AuthContextType = {
-  token: string | null;
   loading: boolean;
   isAuthenticated: boolean;
-  signIn: (newToken: string) => Promise<void>;
+  signIn: (accessToken: string, refreshToken: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 const AuthContextProvider = ({ children }: Props) => {
-  const [token, setToken] = useState<string | null>(null);
+  // const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isSignedIn, setIsSignedIn] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const load = async () => {
       try {
-        const stored = await getItemAsync("accessToken");
-        if (stored && !isTokenExpired(stored)) {
-          setToken(stored);
-        } else {
-          if (stored) await deleteItemAsync("accessToken");
-          setToken(null);
+        const currRefreshToken = await getItemAsync("refreshToken");
+
+        // If there is no refreshToken, clear existing tokens and navigate to login:
+        if (!currRefreshToken) {
+          await signOut();
+          return;
         }
-      } catch (error) {
-        setToken(null);
+
+        // Refresh token found. Attempting refresh:
+        const { accessToken, refreshToken } =
+          await refreshBooksToken(currRefreshToken);
+        await signIn(accessToken, refreshToken);
+      } catch (err) {
+        const status = err?.status;
+        if (status === 401) {
+          // session is over
+          console.log("Signing out...");
+          await signOut();
+        } else {
+          console.log("I was here");
+          setIsSignedIn(true);
+        }
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [token]);
+  }, []);
 
-  const signIn = async (newToken: string) => {
-    await setItemAsync("accessToken", newToken);
-    setToken(newToken);
+  const clearTokens = async () => {
+    await deleteItemAsync("accessToken");
+    await deleteItemAsync("refreshToken");
+  };
+
+  const saveTokens = async (accessToken: string, refreshToken: string) => {
+    await setItemAsync("accessToken", accessToken);
+    await setItemAsync("refreshToken", refreshToken);
+  };
+
+  const signIn = async (accessToken: string, refreshToken: string) => {
+    await saveTokens(accessToken, refreshToken);
+    setIsSignedIn(true);
   };
 
   const signOut = async () => {
-    await deleteItemAsync("accessToken");
-    setToken(null);
+    await clearTokens();
+    setIsSignedIn(false);
   };
 
   const value = {
-    token,
     loading,
-    isAuthenticated: !!token,
+    isAuthenticated: isSignedIn,
     signIn,
     signOut,
+    clearTokens,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -57,7 +57,6 @@ export const BookItem = ({ book, bookState }: BookData) => {
   };
 
   const handleOnPress = () => {
-    console.log("BOOK: ", book.item);
     navigation.navigate("BookDetails", {
       bookData: book.item,
     });
