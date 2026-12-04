@@ -1,9 +1,14 @@
 {
-  "extends": "expo/tsconfig.base.json",
-  "compilerOptions": {
-    "strict": true,
-    "typeRoots": ["./types", "./node_modules/@types"],
-    "jsx": "react-jsx",
-    "allowJs": true
-  }
+	"extends": "expo/tsconfig.base.json",
+	"compilerOptions": {
+		"strict": true,
+		"typeRoots": ["./types", "./node_modules/@types"],
+		"jsx": "react-jsx",
+		"allowJs": true,
+		"paths": {
+			"@api/*": ["./api/*"],
+			"@app-types/*": ["./types/*"],
+			"@util/*": ["./util/*"]
+		}
+	}
 }
