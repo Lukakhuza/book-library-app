@@ -38,7 +38,6 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 		// if (isLoading) return;
 
 		try {
-			console.log('Test 1', bookData._id);
 			// setIsLoading(true);
 			// setIsDownloading(true);
 			// // Add book to the file system

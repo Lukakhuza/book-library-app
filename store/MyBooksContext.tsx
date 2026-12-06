@@ -31,8 +31,7 @@ const MyBooksContextProvider = ({ children }: Props) => {
 	const [myBooksState, setMyBooksState] = useState<Map<string, BookState>>(new Map());
 
 	useEffect(() => {
-		if (books?.length === 0) return;
-		if (!user) return;
+		if (!books?.length || !user) return;
 		const load = async () => {
 			try {
 				const accessToken = await getItemAsync('accessToken');

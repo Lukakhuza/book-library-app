@@ -44,6 +44,20 @@ import { AuthContext } from '../store/AuthContext';
 //   }).start();
 // };
 
+const FadeInView = ({ children, style }: Props) => {
+	const opacity = useSharedValue(0);
+
+	useEffect(() => {
+		opacity.value = withTiming(1, { duration: 500 });
+	}, []);
+
+	const animatedStyle = useAnimatedStyle(() => ({
+		opacity: opacity.value,
+	}));
+
+	return <Animated.View style={[animatedStyle, style]}>{children}</Animated.View>;
+};
+
 const HomeScreen = () => {
 	const { signOut } = useContext(AuthContext);
 	const [isPressed, setIsPressed] = useState(false);
@@ -63,20 +77,6 @@ const HomeScreen = () => {
 		if (hour >= 17 && hour < 21) return 'Good Evening';
 		return 'Good Night';
 	}, []);
-
-	const FadeInView = ({ children, style }: Props) => {
-		const opacity = useSharedValue(0);
-
-		useEffect(() => {
-			opacity.value = withTiming(1, { duration: 500 });
-		}, []);
-
-		const animatedStyle = useAnimatedStyle(() => ({
-			opacity: opacity.value,
-		}));
-
-		return <Animated.View style={[animatedStyle, style]}>{children}</Animated.View>;
-	};
 
 	// useFocusEffect(
 	//   useCallback(() => {
