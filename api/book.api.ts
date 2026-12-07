@@ -1,9 +1,8 @@
 import { Book } from '../types/book';
 import { apiFetch, url } from './client';
 
-export const fetchBookSignedUrl = async (bookId: string) => {
-	const data = await apiFetch(`${url}/get-book?bookId=${encodeURIComponent(bookId)}`);
-	return data.signedUrl;
+export const fetchBook = async (bookId: string) => {
+	return await apiFetch(`/get-book?bookId=${encodeURIComponent(bookId)}`);
 };
 
 export const getAllBooks = async (): Promise<Book[]> => {

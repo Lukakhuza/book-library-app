@@ -11,7 +11,6 @@ import { useTheme } from '../store/ThemeContext';
 import { Book, BookRouteProps } from '../types/book';
 import { RootStackProp } from '../types/navigation';
 import LoadingOverlay from '@util/LoadingOverlay';
-import { fetchBookSignedUrl } from '@api/book.api';
 
 const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	const [isLoading, setIsLoading] = useState(false);
@@ -35,7 +34,7 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	});
 
 	const handleDownloadBook = async () => {
-		// if (isLoading) return;
+		if (isLoading) return;
 
 		try {
 			// setIsLoading(true);
@@ -44,8 +43,8 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 			const result = await downloadBook(bookData._id);
 
 			// // Update state
-			// addToMyBooks(bookData);
-			// navigation.navigate('Tabs');
+			addToMyBooks(bookData);
+			navigation.navigate('Tabs');
 		} finally {
 			setIsLoading(false);
 		}

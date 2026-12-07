@@ -11,15 +11,18 @@ import {
 	writeAsStringAsync,
 } from 'expo-file-system';
 import { DomUtils, parseDocument } from 'htmlparser2';
-import { fetchBookSignedUrl } from '../api/book.api';
+import { fetchBook } from '../api/book.api';
 import { Book, DomArray, PageItem } from '../types/book';
 
 export const downloadBook = async (bookId: string) => {
 	try {
 		// Get signed url
-		const signedUrl: string = await fetchBookSignedUrl(bookId);
+		const {
+			data: { signedUrl, book, result },
+		} = await fetchBook(bookId);
 		// // Download the epub file and the book metadata into the file system:
-		const bookFile = await getBook(signedUrl, bookData);
+		const bookFile = await downloadBookToFileSystem(signedUrl, book);
+
 		return bookFile;
 	} catch (error) {
 		console.log(error);
@@ -57,14 +60,17 @@ export const downloadEpubFile: (signedUrl: string, data: Book) => Promise<FileSy
 		const dirUri = documentDirectory + 'books/';
 		// Find out if there is an existing direction at this uri.
 		const dirInfo = await getInfoAsync(dirUri);
+		console.log('TEST 1:', dirInfo);
 		// if there is no directory, create one. If there is a directory, skip the creation step.
 		if (!dirInfo.exists || !dirInfo.isDirectory) {
 			await makeDirectoryAsync(dirUri, { intermediates: true });
 		}
 		// Create an epub file uri
 		const fileUri = dirUri + bookData.fileName;
+		console.log('TEst 2: ', fileUri);
 		// Check if there is any file at this fileUri.
 		const fileInfo = await getInfoAsync(fileUri);
+		console.log('Test 3: ', fileInfo);
 		// If there is no file at this fileUri, download the file and save it at the uri.
 		if (!fileInfo.exists) {
 			const file = await downloadAsync(signedUrl, fileUri);
@@ -103,9 +109,10 @@ export const saveDataToJsonFile = async (epubFileUri: string, bookData: Book) =>
 	}
 };
 
-export const getBook = async (signedUrl: string, bookData: Book) => {
+export const downloadBookToFileSystem = async (signedUrl: string, bookData: Book) => {
 	try {
 		const epubFile = await downloadEpubFile(signedUrl, bookData);
+		console.log(epubFile);
 		if (!epubFile) return;
 		const jsonFile: string | undefined = await saveDataToJsonFile(epubFile.uri, bookData);
 		const bookFile = {

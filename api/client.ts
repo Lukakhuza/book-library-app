@@ -9,16 +9,16 @@ export const setOnSessionExpired = (fn: () => void) => {
 	onSessionExpired = fn;
 };
 
-export const send = async (path: string, options: RequestInit, token: string | null) => {
+export const send = async (path: string, options: RequestInit = {}, token: string | null, timeoutMS = 10_000) => {
 	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), 10000);
+	const timer = setTimeout(() => controller.abort(), timeoutMS);
+
+	const headers = new Headers(options.headers);
+	if (token) headers.set('Authorization', `Bearer ${token}`);
 	try {
 		return await fetch(`${url}${path}`, {
 			...options,
-			headers: {
-				...options.headers,
-				...(token && { Authorization: `Bearer ${token}` }),
-			},
+			headers,
 			signal: controller.signal,
 		});
 	} catch (err) {
@@ -66,7 +66,6 @@ export const apiRefreshToken = async () => {
 export const apiFetch = async (path: string, options: RequestInit = {}) => {
 	// Try with a stored token:
 	let response = await send(path, options, await getItemAsync('accessToken'));
-
 	// Token reject ? send the same request again
 	if (response.status === 401) {
 		const newToken = await apiRefreshToken();
