@@ -48,10 +48,9 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		load();
 	}, [books, user]);
 
-	const downloadBook = async () => {};
-
 	const addToMyBooks = (book: Book) => {
-		setMyBooks((prev) => [...prev, book]);
+		// setMyBooks((prev) => prev.some((b)=> b._id === book._id) ? [...prev, book]);
+		setMyBooks((prev) => (prev.some((b) => b._id === book._id) ? prev : [...prev, book]));
 	};
 
 	const removeFromMyBooks = (fileName: string) => {

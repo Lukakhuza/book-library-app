@@ -30,17 +30,17 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	}, [bookData]);
 
 	const downloaded = myBooks.some((book: Book) => {
-		return book?.book_id === currentBook?._id;
+		return book?._id === currentBook?._id;
 	});
 
 	const handleDownloadBook = async () => {
 		if (isLoading) return;
 
 		try {
-			// setIsLoading(true);
-			// setIsDownloading(true);
+			setIsLoading(true);
+			setIsDownloading(true);
 			// // Add book to the file system
-			const result = await downloadBook(bookData._id);
+			await downloadBook(bookData._id);
 
 			// // Update state
 			addToMyBooks(bookData);
@@ -67,15 +67,15 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	};
 
 	const handleReadBook = async () => {
-		// if (isLoading) return;
+		if (isLoading) return;
 		try {
 			setIsDisabled(true);
-			// setIsLoading(true);
+			setIsLoading(true);
 			// setReadingStarted(true);
 			const epub = (await openBook(bookData.fileName)) as string;
 			navigation.navigate('Reader');
 		} finally {
-			// setIsLoading(false);
+			setIsLoading(false);
 		}
 	};
 
