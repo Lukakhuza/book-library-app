@@ -40,11 +40,14 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 			setIsLoading(true);
 			setIsDownloading(true);
 			// // Add book to the file system
-			await downloadBook(bookData._id);
-
-			// // Update state
-			addToMyBooks(bookData);
+			const downloadedBook = await downloadBook(bookData._id);
+			if (!downloadedBook) return;
+			const x = JSON.parse(downloadedBook.json);
+			// Update state
+			addToMyBooks(x.bookData);
 			navigation.navigate('Tabs');
+		} catch (err) {
+			console.log(err);
 		} finally {
 			setIsLoading(false);
 		}

@@ -60,17 +60,14 @@ export const downloadEpubFile: (signedUrl: string, data: Book) => Promise<FileSy
 		const dirUri = documentDirectory + 'books/';
 		// Find out if there is an existing direction at this uri.
 		const dirInfo = await getInfoAsync(dirUri);
-		console.log('TEST 1:', dirInfo);
 		// if there is no directory, create one. If there is a directory, skip the creation step.
 		if (!dirInfo.exists || !dirInfo.isDirectory) {
 			await makeDirectoryAsync(dirUri, { intermediates: true });
 		}
 		// Create an epub file uri
 		const fileUri = dirUri + bookData.fileName;
-		console.log('TEst 2: ', fileUri);
 		// Check if there is any file at this fileUri.
 		const fileInfo = await getInfoAsync(fileUri);
-		console.log('Test 3: ', fileInfo);
 		// If there is no file at this fileUri, download the file and save it at the uri.
 		if (!fileInfo.exists) {
 			const file = await downloadAsync(signedUrl, fileUri);
@@ -112,7 +109,6 @@ export const saveDataToJsonFile = async (epubFileUri: string, bookData: Book) =>
 export const downloadBookToFileSystem = async (signedUrl: string, bookData: Book) => {
 	try {
 		const epubFile = await downloadEpubFile(signedUrl, bookData);
-		console.log(epubFile);
 		if (!epubFile) return;
 		const jsonFile: string | undefined = await saveDataToJsonFile(epubFile.uri, bookData);
 		const bookFile = {
@@ -143,47 +139,6 @@ export const openBook = async (fileName: string): Promise<string | undefined> =>
 	}
 };
 
-// export const transformParagraph = (
-//   paragraphArray: string[],
-//   currentIndex: number,
-// ) => {
-//   const text = paragraphArray[currentIndex];
-//   const words = text?.trim().split(/\s+/);
-//   const middle = Math.floor(words?.length / 2);
-//   const firstHalfText = words?.slice(0, middle).join(" ");
-//   const secondHalfText = words?.slice(middle).join(" ");
-
-//   return [
-//     ...paragraphArray.slice(0, currentIndex),
-//     firstHalfText,
-//     secondHalfText,
-//     ...paragraphArray.slice(currentIndex + 1),
-//   ];
-// };
-
-// export const xmlStringToTextsArray = async (xhtmlString: string) => {
-// 	const doc = parseDocument(xhtmlString, { xmlMode: true });
-// 	const allText: DomArray = DomUtils.findAll(
-// 		(el) => el.type === 'tag' && (el.name === 'p' || el.name === 'h1' || el.name === 'h2' || el.name === 'h3' || el.name === 'a'),
-// 		doc.children,
-// 	);
-
-// 	const texts = allText.map((el: Element) => ({
-// 		tag: el.name,
-// 		text: DomUtils.textContent(el)
-// 			?.trim()
-// 			.replace(/\s*\r?\n\s*/g, ' ') // remove line breaks with surrounding whitespace
-// 			.replace(/\s+/g, ' ') // collapse multiple whitespace into single space
-// 			?.trim(),
-
-// 		meta: el.attribs ?? {},
-// 	}));
-
-// 	const array = Array.from(texts) as PageItem[];
-
-// 	return array;
-// };
-
 export const getMyBooks = async (books: Book[], dirSpecifier: string) => {
 	const booksMetadataDir = documentDirectory + dirSpecifier + '/';
 	const booksList = await readDirectoryAsync(booksMetadataDir);
@@ -202,17 +157,3 @@ export const getMyBooks = async (books: Book[], dirSpecifier: string) => {
 	}
 	return myBooks;
 };
-
-// export const getCurrentLocation = debounce(async (currentLocation: any) => {
-// console.log(sta);
-// Continue from here
-// const response = await fetch(`${url}/update-cart`, {
-//   method: "POST",
-//   headers: {
-//     "Content-Type": "application/json",
-//   },
-//   body: JSON.stringify(data),
-// });
-// const resData = await response.json();
-// return resData;
-// }, 5000);
