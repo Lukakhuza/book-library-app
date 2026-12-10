@@ -12,6 +12,7 @@ import { AuthContext } from '../store/AuthContext';
 
 const SettingsScreen = () => {
 	const { theme, isDark, toggleTheme } = useTheme();
+	const { signOut } = useContext(AuthContext);
 	const { user } = useContext(AuthContext);
 
 	return (
@@ -270,7 +271,9 @@ const SettingsScreen = () => {
 						marginBottom: 20,
 					}}
 				>
-					<SettingsSubsection label="Log Out" labelColor={theme.colors.accentDanger} ioniconIdentifier="log-out-outline" theme={theme} controllerType="arrow" />
+					<Pressable style={{ flex: 1 }} onPress={signOut}>
+						<SettingsSubsection label="Log Out" labelColor={theme.colors.accentDanger} ioniconIdentifier="log-out-outline" theme={theme} controllerType="arrow" />
+					</Pressable>
 				</View>
 			</ScrollView>
 		</Container>

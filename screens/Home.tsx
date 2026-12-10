@@ -181,7 +181,12 @@ const HomeScreen = () => {
 					/>
 				</View>
 			</View>
-			<Button title="Sign Out" onPress={signOut} />
+			<Button
+				title="Sign Out"
+				onPress={() => {
+					signOut();
+				}}
+			/>
 			{myBooksContent}
 		</Container>
 	);

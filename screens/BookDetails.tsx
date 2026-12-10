@@ -11,6 +11,7 @@ import { useTheme } from '../store/ThemeContext';
 import { Book, BookRouteProps } from '../types/book';
 import { RootStackProp } from '../types/navigation';
 import LoadingOverlay from '@util/LoadingOverlay';
+import { deleteBook } from '../services/bookServices';
 
 const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	const [isLoading, setIsLoading] = useState(false);
@@ -54,18 +55,23 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	};
 
 	const handleDeleteBook = async () => {
-		// if (isLoading) return;
+		if (isLoading) return;
 
 		try {
 			setIsLoading(true);
 			setIsDeleting(true);
 			// Remove book from the file system.
-			await deleteFromMyBooks(bookData.fileName);
+			const deleted = await deleteBook(bookData._id);
+			console.log('Test 34: ', deleted);
+			// if (!deleted) return;
 			// Update state
+			removeFromMyBooks(bookData._id);
 			navigation.navigate('Tabs');
-			removeFromMyBooks(bookData.fileName);
+		} catch (err) {
+			console.log(err);
 		} finally {
 			setIsLoading(false);
+			setIsDeleting(false);
 		}
 	};
 

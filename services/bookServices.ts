@@ -29,6 +29,10 @@ export const downloadBook = async (bookId: string) => {
 	}
 };
 
+export const deleteBook = async (bookId: string) => {};
+
+export const deleteBookFromDatabase = async (bookId: string) => {};
+
 export const deleteFromMyBooks = async (fileName: string) => {
 	try {
 		// Generate epub file uri
