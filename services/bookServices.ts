@@ -13,6 +13,7 @@ import {
 import { DomUtils, parseDocument } from 'htmlparser2';
 import { fetchBook } from '../api/book.api';
 import { Book, DomArray, PageItem } from '../types/book';
+import { deleteBookFromDatabase } from '../api/users.api';
 
 export const downloadBook = async (bookId: string) => {
 	try {
@@ -22,36 +23,32 @@ export const downloadBook = async (bookId: string) => {
 		} = await fetchBook(bookId);
 		// // Download the epub file and the book metadata into the file system:
 		const bookFile = await downloadBookToFileSystem(signedUrl, book);
-
 		return bookFile;
 	} catch (error) {
 		console.log(error);
 	}
 };
 
-export const deleteBook = async (bookId: string) => {};
-
-export const deleteBookFromDatabase = async (bookId: string) => {};
-
-export const deleteFromMyBooks = async (fileName: string) => {
+export const deleteBook = async (bookId: string, fileName: string) => {
 	try {
-		// Generate epub file uri
-		const epubFileName = fileName;
-		const booksDir = documentDirectory + 'books';
-		const bookUri = booksDir + epubFileName;
+		// Delete from database
+		await deleteBookFromDatabase(bookId);
 
-		// Delete Epub File
-		await deleteAsync(bookUri, { idempotent: true });
+		// Delete from file system
+		await deleteBookFromFileSystem(fileName);
+	} catch (error) {
+		console.log(error);
+	} finally {
+	}
+};
 
-		// Generate json file uri
+export const deleteBookFromFileSystem = async (fileName: string) => {
+	try {
 		const jsonFileName = fileName.replace(/\.epub$/i, '.json');
-		const booksMetadataDir = documentDirectory + 'books-metadata';
-		const bookMetadataUri = booksMetadataDir + jsonFileName;
-
-		// Delete json file
+		const bookMetadataUri = documentDirectory + 'books-metadata/' + jsonFileName;
+		const bookUri = documentDirectory + 'books/' + fileName;
 		await deleteAsync(bookMetadataUri, { idempotent: true });
-
-		return;
+		await deleteAsync(bookUri, { idempotent: true });
 	} catch (error) {
 		console.log(error);
 	}

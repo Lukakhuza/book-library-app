@@ -35,6 +35,7 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		const load = async () => {
 			try {
 				const accessToken = await getItemAsync('accessToken');
+				console.log('AT: ', accessToken);
 				if (!accessToken) return;
 				const myBooks = await apiGetMyBooks();
 				setMyBooks(myBooks);
@@ -53,8 +54,8 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		setMyBooks((prev) => (prev.some((b) => b._id === book._id) ? prev : [...prev, book]));
 	};
 
-	const removeFromMyBooks = (fileName: string) => {
-		setMyBooks((prev) => prev.filter((book) => book.fileName !== fileName));
+	const removeFromMyBooks = (bookId: string) => {
+		setMyBooks((prev) => prev.filter((book) => book._id !== bookId));
 	};
 
 	const updateMyBooks = (books: Book[]) => {

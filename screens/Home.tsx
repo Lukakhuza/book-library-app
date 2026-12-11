@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Button, Dimensions, FlatList, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { MyBooksContext } from '../store/MyBooksContext';
@@ -68,7 +68,11 @@ const HomeScreen = () => {
 	const { safeAreaInsets: insets } = useContext(LibraryContext);
 	const { theme, isDark, toggleTheme } = useTheme();
 	const { fs, hs, ms, ws } = useScale();
-
+	console.log('LIST RENDER ', {
+		time: Date.now(),
+		count: myBooks,
+		ids: myBooks.map((b) => b._id),
+	});
 	const greeting = useMemo(() => {
 		const hour = new Date().getHours();
 
@@ -79,9 +83,9 @@ const HomeScreen = () => {
 	}, []);
 
 	// useFocusEffect(
-	//   useCallback(() => {
-	//     // Refresh myBooks
-	//   }, [myBooks]),
+	// 	useCallback(() => {
+	// 		// Refresh myBooks
+	// 	}, [myBooks]),
 	// );
 
 	if (myBooksLoading) {

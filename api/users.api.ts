@@ -70,3 +70,8 @@ export const apiFetchCurrentUser = async () => {
 	const { userData } = await apiFetch(`/get-current-user`);
 	return userData;
 };
+
+export const deleteBookFromDatabase = async (bookId: string) => {
+	const result = await apiFetch(`/delete-book-from-database?bookId=${encodeURIComponent(bookId)}`, { method: 'DELETE' });
+	return result;
+};

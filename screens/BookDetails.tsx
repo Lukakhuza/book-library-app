@@ -55,23 +55,23 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	};
 
 	const handleDeleteBook = async () => {
-		if (isLoading) return;
-
+		console.log('Hii');
 		try {
 			setIsLoading(true);
 			setIsDeleting(true);
 			// Remove book from the file system.
-			const deleted = await deleteBook(bookData._id);
-			console.log('Test 34: ', deleted);
-			// if (!deleted) return;
+			await deleteBook(bookData._id, bookData.fileName);
+			console.log('1. deleted from db + files');
 			// Update state
 			removeFromMyBooks(bookData._id);
+			console.log('2. removeFromMyBooks done');
 			navigation.navigate('Tabs');
+			console.log('3. navigate called');
 		} catch (err) {
 			console.log(err);
 		} finally {
-			setIsLoading(false);
 			setIsDeleting(false);
+			setIsLoading(false);
 		}
 	};
 
