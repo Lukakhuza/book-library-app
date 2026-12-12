@@ -1,6 +1,6 @@
 // import { Button, Text, View } from "react-native";
 import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
-import { Container } from '../components/atoms/Container';
+import { Container } from '@components/atoms/Container';
 import { apiCreateUser, apiLoginUser } from '@api/users.api';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import { useContext, useState } from 'react';
 import { emailSchema, passwordSchema } from '@util/schemas';
 import { useNavigation } from '@react-navigation/native';
 import { AppNavigationProp } from '@app-types/navigation';
-import { AuthContext } from '../store/AuthContext';
+import { AuthContext } from '@store/AuthContext';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 
 type LoginForm = z.infer<typeof loginSchema>;

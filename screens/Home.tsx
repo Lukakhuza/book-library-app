@@ -2,13 +2,13 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Button, Dimensions, FlatList, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { MyBooksContext } from '../store/MyBooksContext';
-// import { Colors } from "../constants/Colors";
-import { AppNavigationProp } from '../types/navigation';
+import { MyBooksContext } from '@store/MyBooksContext';
+// import { Colors } from "@constants/Colors";
+import { AppNavigationProp } from '@app-types/navigation';
 // const scale = useRef(new Animated.Value(1)).current;
 import { Roboto_700Bold, useFonts } from '@expo-google-fonts/roboto';
-import { BookItem } from '../components/molecules/BookItem';
-import { Container } from '../components/atoms/Container';
+import { BookItem } from '@components/molecules/BookItem';
+import { Container } from '@components/atoms/Container';
 import {
 	deleteAsync,
 	documentDirectory,
@@ -20,15 +20,15 @@ import {
 	readDirectoryAsync,
 	writeAsStringAsync,
 } from 'expo-file-system';
-import { Header } from '../components/atoms/Header';
-import { SubHeading } from '../components/atoms/SubHeading';
-import { ThemeSwitchButton } from '../components/atoms/ThemeSwitchButton';
-import NoBooks from '../components/molecules/NoBooks';
-import { LibraryContext } from '../store/LibraryContext';
-import { useScale, useTheme } from '../store/ThemeContext';
-import { Props } from '../types/basic';
+import { Header } from '@components/atoms/Header';
+import { SubHeading } from '@components/atoms/SubHeading';
+import { ThemeSwitchButton } from '@components/atoms/ThemeSwitchButton';
+import NoBooks from '@components/molecules/NoBooks';
+import { LibraryContext } from '@store/LibraryContext';
+import { useScale, useTheme } from '@store/ThemeContext';
+import { Props } from '@app-types/basic';
 import LoadingOverlay from '@util/LoadingOverlay';
-import { AuthContext } from '../store/AuthContext';
+import { AuthContext } from '@store/AuthContext';
 
 // const handlePressIn = () => {
 //   Animated.spring(scale, {

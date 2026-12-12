@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { apiLoginUser, apiFetchCurrentUser } from '@api/users.api';
-import { apiRefreshToken } from '@api/client';
+import { apiRefreshToken } from '@api/client.api';
 import { deleteItemAsync, getItem, getItemAsync, setItemAsync } from 'expo-secure-store';
 import { User } from '@app-types/user';
 import { Props } from '@app-types/basic';
-import { setOnSessionExpired } from '@api/client';
+import { setOnSessionExpired } from '@api/client.api';
 
 type AuthContextType = {
 	loading: boolean;

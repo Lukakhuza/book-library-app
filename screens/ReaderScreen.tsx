@@ -4,12 +4,12 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { debounce } from 'lodash';
 import { useCallback, useContext, useMemo, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BookContext } from '../store/BookContext';
-import { MyBooksContext } from '../store/MyBooksContext';
-import { darkTheme } from '../theme';
-import { BookState } from '../types/book';
-import LoadingOverlay from '../util/LoadingOverlay';
-import { RootStackProp } from '../types/navigation';
+import { BookContext } from '@store/BookContext';
+import { MyBooksContext } from '@store/MyBooksContext';
+import { darkTheme } from '@theme/index';
+import { BookState } from '@app-types/book';
+import LoadingOverlay from '@util/LoadingOverlay';
+import { RootStackProp } from '@app-types/navigation';
 
 const ReaderScreen = () => {
 	const navigation = useNavigation<RootStackProp>();

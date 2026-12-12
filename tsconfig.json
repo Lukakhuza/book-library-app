@@ -8,7 +8,14 @@
 		"paths": {
 			"@api/*": ["./api/*"],
 			"@app-types/*": ["./types/*"],
-			"@util/*": ["./util/*"]
+			"@screens/*": ["./screens/*"],
+			"@components/*": ["./components/*"],
+			"@navigation/*": ["./navigation/*"],
+			"@util/*": ["./util/*"],
+			"@store/*": ["./store/*"],
+			"@theme/*": ["./theme/*"],
+			"@constants/*": ["./constants/*"],
+			"@services/*": ["./services/*"]
 		}
 	}
 }

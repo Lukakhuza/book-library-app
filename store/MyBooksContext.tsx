@@ -1,12 +1,12 @@
 import { documentDirectory, readAsStringAsync, readDirectoryAsync } from 'expo-file-system';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { Props } from '../types/basic';
-import { Book } from '../types/book';
+import { Props } from '@app-types/basic';
+import { Book } from '@app-types/book';
 import { LibraryContext } from './LibraryContext';
 import { deleteDatabaseAsync, openDatabaseAsync } from 'expo-sqlite';
-import { getMyBooks } from '../services/bookServices';
-import { BookState } from '../types/book';
-import { MyBooksContextType } from '../types/book';
+import { getMyBooks } from '@services/bookServices';
+import { BookState } from '@app-types/book';
+import { MyBooksContextType } from '@app-types/book';
 import { useAuth } from './AuthContext';
 import { getItemAsync } from 'expo-secure-store';
 import { apiGetMyBooks } from '@api/book.api';

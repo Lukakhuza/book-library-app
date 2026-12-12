@@ -11,9 +11,9 @@ import {
 	writeAsStringAsync,
 } from 'expo-file-system';
 import { DomUtils, parseDocument } from 'htmlparser2';
-import { fetchBook } from '../api/book.api';
-import { Book, DomArray, PageItem } from '../types/book';
-import { deleteBookFromDatabase } from '../api/users.api';
+import { fetchBook } from '@api/book.api';
+import { Book, DomArray, PageItem } from '@app-types/book';
+import { deleteBookFromDatabase } from '@api/users.api';
 
 export const downloadBook = async (bookId: string) => {
 	try {

@@ -1,14 +1,14 @@
 import { useNavigation } from '@react-navigation/native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Container } from '../components/atoms/Container';
+import { Container } from '@components/atoms/Container';
 import { Ionicons } from '@expo/vector-icons';
-import { Header } from '../components/atoms/Header';
-import { SubHeading } from '../components/atoms/SubHeading';
-import { ThemeSwitchButton } from '../components/atoms/ThemeSwitchButton';
-import SettingsSubsection from '../components/molecules/SettingsSubsection';
-import { useTheme } from '../store/ThemeContext';
+import { Header } from '@components/atoms/Header';
+import { SubHeading } from '@components/atoms/SubHeading';
+import { ThemeSwitchButton } from '@components/atoms/ThemeSwitchButton';
+import SettingsSubsection from '@components/molecules/SettingsSubsection';
+import { useTheme } from '@store/ThemeContext';
 import { useContext } from 'react';
-import { AuthContext } from '../store/AuthContext';
+import { AuthContext } from '@store/AuthContext';
 
 const SettingsScreen = () => {
 	const { theme, isDark, toggleTheme } = useTheme();

@@ -1,17 +1,16 @@
 import { useNavigation } from '@react-navigation/native';
 import { useContext, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-// import { ReaderContext } from "../store/ReaderContext";
-import { Container } from '../components/atoms/Container';
-import PressableIcon from '../components/atoms/PressableIcon';
-import { deleteFromMyBooks, downloadBook, openBook } from '../services/bookServices';
-import { BookContext } from '../store/BookContext';
-import { MyBooksContext } from '../store/MyBooksContext';
-import { useTheme } from '../store/ThemeContext';
-import { Book, BookRouteProps } from '../types/book';
-import { RootStackProp } from '../types/navigation';
+// import { ReaderContext } from "@store/ReaderContext";
 import LoadingOverlay from '@util/LoadingOverlay';
-import { deleteBook } from '../services/bookServices';
+import { Container } from '@components/atoms/Container';
+import PressableIcon from '@components/atoms/PressableIcon';
+import { deleteBook, downloadBook, openBook } from '@services/bookServices';
+import { BookContext } from '@store/BookContext';
+import { MyBooksContext } from '@store/MyBooksContext';
+import { useTheme } from '@store/ThemeContext';
+import { Book, BookRouteProps } from '@app-types/book';
+import { RootStackProp } from '@app-types/navigation';
 
 const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	const [isLoading, setIsLoading] = useState(false);
@@ -80,8 +79,8 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 			// setReadingStarted(true);
 			const epub = (await openBook(bookData.fileName)) as string;
 			navigation.navigate('Reader');
-		} finally {
-			setIsLoading(false);
+		} catch (err) {
+			console.log(err);
 		}
 	};
 

@@ -1,5 +1,5 @@
-import { Book } from '../types/book';
-import { apiFetch, url } from './client';
+import { Book } from '@app-types/book';
+import { apiFetch } from '@api/client.api';
 
 export const fetchBook = async (bookId: string) => {
 	return await apiFetch(`/get-book?bookId=${encodeURIComponent(bookId)}`);

@@ -1,5 +1,5 @@
-import { apiFetch, url } from './client';
-import { SignupForm, UserInputType } from '../types/user';
+import { UserInputType } from '@app-types/user';
+import { apiFetch, url } from '@api/client.api';
 
 export const apiCreateUser = async (user: UserInputType) => {
 	const controller = new AbortController();

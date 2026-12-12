@@ -6,12 +6,12 @@ import { useForm } from 'react-hook-form';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, HelperText, Text, TextInput } from 'react-native-paper';
 import { apiCreateUser } from '@api/users.api';
-import { FormInput } from '../components/atoms/FormInput';
-import { useTheme } from '../store/ThemeContext';
-import { SignupForm } from '../types/user';
-import LoadingOverlay from '../util/LoadingOverlay';
-import { signupFormSchema } from '../util/schemas';
-import { RootStackProp } from '../types/navigation';
+import { FormInput } from '@components/atoms/FormInput';
+import { useTheme } from '@store/ThemeContext';
+import { SignupForm } from '@app-types/user';
+import LoadingOverlay from '@util/LoadingOverlay';
+import { signupFormSchema } from '@util/schemas';
+import { RootStackProp } from '@app-types/navigation';
 
 const SignUpScreen = () => {
 	const navigation = useNavigation<RootStackProp>();
