@@ -1,5 +1,5 @@
-import { useNavigation } from '@react-navigation/native';
-import { useContext, useEffect, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 // import { ReaderContext } from "@store/ReaderContext";
 import LoadingOverlay from '@util/LoadingOverlay';
@@ -28,6 +28,12 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	useEffect(() => {
 		updateCurrentBook(bookData);
 	}, [bookData]);
+
+	useFocusEffect(
+		useCallback(() => {
+			setIsDisabled(false);
+		}, []),
+	);
 
 	const downloaded = myBooks.some((book: Book) => {
 		return book?._id === currentBook?._id;
@@ -75,7 +81,7 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 		if (isLoading) return;
 		try {
 			setIsDisabled(true);
-			setIsLoading(true);
+			// setIsLoading(true);
 			// setReadingStarted(true);
 			const epub = (await openBook(bookData.fileName)) as string;
 			navigation.navigate('Reader');

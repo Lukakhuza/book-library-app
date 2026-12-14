@@ -35,7 +35,6 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		const load = async () => {
 			try {
 				const accessToken = await getItemAsync('accessToken');
-				console.log('AT: ', accessToken);
 				if (!accessToken) return;
 				const myBooks = await apiGetMyBooks();
 				setMyBooks(myBooks);

@@ -1,19 +1,24 @@
+import { BookState } from '@app-types/book';
+import { RootStackProp } from '@app-types/navigation';
 import { Reader, useReader } from '@epubjs-react-native/core';
 import { useFileSystem } from '@epubjs-react-native/expo-file-system';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { debounce } from 'lodash';
-import { useCallback, useContext, useMemo, useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { BookContext } from '@store/BookContext';
 import { MyBooksContext } from '@store/MyBooksContext';
+import { useTheme } from '@store/ThemeContext';
 import { darkTheme } from '@theme/index';
-import { BookState } from '@app-types/book';
 import LoadingOverlay from '@util/LoadingOverlay';
-import { RootStackProp } from '@app-types/navigation';
+import { debounce } from 'lodash';
+import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ReaderScreen = () => {
 	const navigation = useNavigation<RootStackProp>();
 	const { myBooksState, updateMyBooksState } = useContext(MyBooksContext);
+	const [isReady, setIsReady] = useState(false);
+	const [size, setSize] = useState<{ width: number; height: number } | null>(null);
+	const { theme } = useTheme();
 	const { currentBookObject, currentBook } = useContext(BookContext);
 	const { goNext, goPrevious, currentLocation } = useReader();
 	const currentLoc = useRef({
@@ -21,6 +26,11 @@ const ReaderScreen = () => {
 		location: 0,
 		progress: 0,
 	});
+
+	const onReaderLayout = (e: LayoutChangeEvent) => {
+		const { width, height } = e.nativeEvent.layout;
+		setSize({ width, height });
+	};
 
 	const handleLocationChange = useMemo(
 		() =>
@@ -50,57 +60,73 @@ const ReaderScreen = () => {
 		}, [currentBook]),
 	);
 
-	if (!currentBookObject) return <LoadingOverlay theme={darkTheme} message="Loading..." />;
-
 	return (
-		<View>
-			<View
-				style={{
-					backgroundColor: 'lightblue',
-					height: '20%',
-					marginTop: 50,
-					flexDirection: 'row',
-					justifyContent: 'space-between',
-				}}
-			>
+		<SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+			<View style={styles.toolbar}>
 				<Pressable onPress={() => goPrevious()}>
 					<Text>Previous Page</Text>
 				</Pressable>
 				<Pressable
 					onPress={() => {
 						if (currentBook) {
-							navigation.navigate('BookDetails', {
-								bookData: currentBook,
-							});
+							// navigation.navigate('BookDetails', {
+							// 	bookData: currentBook,
+							// });
+							navigation.goBack();
 						} else {
 							navigation.navigate('Tabs', { screen: 'Home' });
 						}
 					}}
 				>
-					<Text>My Books</Text>
+					<Text>Book Details</Text>
 				</Pressable>
 				<Pressable onPress={() => goNext()}>
 					<Text>Next Page</Text>
 				</Pressable>
 			</View>
-			<Reader
-				src={currentBookObject}
-				fileSystem={useFileSystem}
-				initialLocation={myBooksState.get(currentBook!.book_id)?.cfi || undefined}
-				width={'100%'}
-				height={700}
-				onLocationChange={(_total: number, currentLocation: any) => {
-					handleLocationChange(currentLocation);
-				}}
-			/>
-		</View>
+			<View style={styles.readerArea} onLayout={onReaderLayout}>
+				{size && currentBookObject && (
+					<Reader
+						src={currentBookObject}
+						fileSystem={useFileSystem}
+						defaultTheme={theme.readerTheme}
+						initialLocation={myBooksState.get(currentBook!.book_id)?.cfi || undefined}
+						width={size.width}
+						height={size.height}
+						renderLoadingFileComponent={() => <View style={styles.blank} />}
+						renderOpeningBookComponent={() => <View style={styles.blank} />}
+						onReady={() => setIsReady(true)}
+						onLocationChange={(_total: number, currentLocation: any) => {
+							handleLocationChange(currentLocation);
+						}}
+					/>
+				)}
+
+				{!isReady && (
+					<View style={StyleSheet.absoluteFill}>
+						<LoadingOverlay theme={theme} message="Loading..." />
+					</View>
+				)}
+			</View>
+		</SafeAreaView>
 	);
 };
 
 export default ReaderScreen;
 
 const styles = StyleSheet.create({
-	outerContainer: {
+	screen: {
+		flex: 1,
+	},
+	toolbar: {
+		height: 48,
+		flexDirection: 'row',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		paddingHorizontal: 16,
+	},
+	readerArea: { flex: 1 },
+	blank: {
 		flex: 1,
 	},
 	title: {
