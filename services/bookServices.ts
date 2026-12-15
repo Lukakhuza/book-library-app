@@ -158,3 +158,16 @@ export const getMyBooks = async (books: Book[], dirSpecifier: string) => {
 	}
 	return myBooks;
 };
+
+export const checkIfDownloaded = async (books: Book[]) => {
+	// check if each of the books is in the file system and apply appropriate boolean in the downloaded field of each book.
+	console.log('Test 11: ', books);
+	const dirUri = documentDirectory + 'books/';
+	const dirInfo = await getInfoAsync(dirUri);
+	console.log('TEST 12: ', dirInfo);
+	const fileUri = dirUri + books[0].fileName;
+	console.log('TEST 13: ', fileUri);
+	const fileInfo = await getInfoAsync(fileUri);
+	console.log('T14: ', fileInfo);
+	return books;
+};

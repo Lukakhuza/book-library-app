@@ -11,6 +11,7 @@ export type Book = {
 	language: string;
 	publishedYear: string;
 	title: string;
+	downloaded?: boolean;
 };
 
 export type Tag = 'p' | 'h1' | 'h2' | 'h3' | 'a';
@@ -60,4 +61,20 @@ export type MyBooksContextType = {
 	removeFromMyBooks: (fileName: string) => void;
 	updateMyBooks: (books: Book[]) => void;
 	updateMyBooksState: (bookId: string, bookState: BookState) => void;
+};
+
+type UpdateResult = {
+	acknowledged: boolean;
+	matchedCount: number;
+	modifiedCount: number;
+	upsertedCount: number;
+	upsertedId: string | null;
+};
+
+export type BookData = {
+	data: {
+		book: Book;
+		result: UpdateResult;
+		signedUrl: string;
+	};
 };

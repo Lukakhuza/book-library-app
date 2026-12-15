@@ -1,10 +1,10 @@
-import { documentDirectory, readAsStringAsync, readDirectoryAsync } from 'expo-file-system';
+import { documentDirectory, getInfoAsync, readAsStringAsync, readDirectoryAsync } from 'expo-file-system';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Props } from '@app-types/basic';
 import { Book } from '@app-types/book';
 import { LibraryContext } from './LibraryContext';
 import { deleteDatabaseAsync, openDatabaseAsync } from 'expo-sqlite';
-import { getMyBooks } from '@services/bookServices';
+import { checkIfDownloaded, getMyBooks } from '@services/bookServices';
 import { BookState } from '@app-types/book';
 import { MyBooksContextType } from '@app-types/book';
 import { useAuth } from './AuthContext';
@@ -37,7 +37,8 @@ const MyBooksContextProvider = ({ children }: Props) => {
 				const accessToken = await getItemAsync('accessToken');
 				if (!accessToken) return;
 				const myBooks = await apiGetMyBooks();
-				setMyBooks(myBooks);
+				const checkedMyBooks = await checkIfDownloaded(myBooks);
+				setMyBooks(checkedMyBooks);
 				setMyBooksReady(true);
 			} catch (error) {
 				console.log(error);

@@ -1,15 +1,15 @@
-import { Tokens } from '@app-types/basic';
+import { SessionExpiredHandler, Tokens } from '@app-types/basic';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
 
-export const url = 'https://zw34pxnykg.execute-api.us-east-1.amazonaws.com/';
+export const url = 'https://zw34pxnykg.execute-api.us-east-1.amazonaws.com';
 
-let onSessionExpired = () => {};
+let onSessionExpired: SessionExpiredHandler = () => {};
 
-export const setOnSessionExpired = (fn: () => void) => {
+export const setOnSessionExpired = (fn: SessionExpiredHandler): void => {
 	onSessionExpired = fn;
 };
 
-export const send = async (path: string, options: RequestInit = {}, token: string | null, timeoutMS = 10_000) => {
+export const send = async (path: string, options: RequestInit = {}, token: string | null, timeoutMS: number = 10_000): Promise<Response> => {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), timeoutMS);
 
@@ -33,8 +33,8 @@ export const send = async (path: string, options: RequestInit = {}, token: strin
 
 let refreshPromise: Promise<Tokens | null> | null = null;
 
-export const apiRefreshToken = async () => {
-	refreshPromise ??= (async () => {
+export const apiRefreshToken = (): Promise<Tokens | null> => {
+	refreshPromise ??= (async (): Promise<Tokens | null> => {
 		try {
 			const storedRefreshToken = await getItemAsync('refreshToken');
 			if (!storedRefreshToken) return null;
@@ -48,13 +48,17 @@ export const apiRefreshToken = async () => {
 				},
 				null,
 			);
+
+			if (response.status === 401 || response.status === 403) return null;
+			if (!response.ok) throw new ApiError('Could not refresh session', response.status);
+
 			if (!response.ok) return null;
 
-			const tokens = await response.json();
+			const tokens = (await response.json()) as Tokens;
 			await setItemAsync('accessToken', tokens.accessToken);
 			await setItemAsync('refreshToken', tokens.refreshToken);
 			return tokens;
-		} catch (error) {
+		} catch {
 			return null;
 		} finally {
 			refreshPromise = null;
@@ -63,23 +67,34 @@ export const apiRefreshToken = async () => {
 	return refreshPromise;
 };
 
-export const apiFetch = async (path: string, options: RequestInit = {}) => {
+export class ApiError extends Error {
+	constructor(
+		message: string,
+		public status: number,
+	) {
+		super(message);
+		this.name = 'ApiError';
+	}
+}
+
+export const apiFetch = async <T>(path: string, options: RequestInit = {}): Promise<T> => {
 	// Try with a stored token:
-	let response = await send(path, options, await getItemAsync('accessToken'));
+	let response: Response = await send(path, options, await getItemAsync('accessToken'));
 	// Token reject ? send the same request again
 	if (response.status === 401) {
 		const newToken = await apiRefreshToken();
 		if (!newToken) {
 			onSessionExpired();
-			throw Object.assign(new Error('Session expired'), { status: 401 });
+			throw new ApiError('Session Expired', 401);
 		}
 		response = await send(path, options, newToken.accessToken);
 	}
 
 	// Handle the final response
-	const data = await response.json().catch(() => null);
+	const data: unknown = await response.json().catch(() => null);
 	if (!response.ok) {
-		throw Object.assign(new Error(data?.message ?? 'Request failed'), { status: response.status });
+		const message = typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string' ? data.message : 'Request failed';
+		throw new ApiError(message, response.status);
 	}
-	return data;
+	return data as T;
 };

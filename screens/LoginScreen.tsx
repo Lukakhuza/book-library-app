@@ -114,13 +114,14 @@ const LoginScreen = () => {
 				<Button mode="contained" onPress={handleSubmit(onSubmit)} loading={isSubmitting} disabled={isSubmitting} style={styles.button}>
 					Log In
 				</Button>
-				<View style={styles.signupRow}>
-					<Text>Don't have an account?</Text>
+				<View style={[styles.signupRow, isSubmitting && { display: 'none' }]}>
+					<Text disabled={isSubmitting}>Don't have an account?</Text>
 					<Button
 						mode="text"
 						onPress={() => {
 							navigation.navigate('SignUp');
 						}}
+						disabled={isSubmitting}
 					>
 						Sign Up
 					</Button>

@@ -1,3 +1,4 @@
+import { ReaderLocation } from '@app-types/basic';
 import { BookState } from '@app-types/book';
 import { RootStackProp } from '@app-types/navigation';
 import { Reader, useReader } from '@epubjs-react-native/core';
@@ -34,8 +35,9 @@ const ReaderScreen = () => {
 
 	const handleLocationChange = useMemo(
 		() =>
-			debounce(async (currentLocation: any) => {
+			debounce(async (currentLocation: ReaderLocation) => {
 				const { cfi, location, percentage: progress } = currentLocation.start;
+				console.log(currentLocation, typeof currentLocation);
 				currentLoc.current = {
 					cfi,
 					location,
@@ -96,7 +98,7 @@ const ReaderScreen = () => {
 						renderLoadingFileComponent={() => <View style={styles.blank} />}
 						renderOpeningBookComponent={() => <View style={styles.blank} />}
 						onReady={() => setIsReady(true)}
-						onLocationChange={(_total: number, currentLocation: any) => {
+						onLocationChange={(_total: number, currentLocation: ReaderLocation) => {
 							handleLocationChange(currentLocation);
 						}}
 					/>

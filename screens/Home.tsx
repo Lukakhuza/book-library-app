@@ -68,14 +68,8 @@ const HomeScreen = () => {
 	const { safeAreaInsets: insets } = useContext(LibraryContext);
 	const { theme, isDark, toggleTheme } = useTheme();
 	const { fs, hs, ms, ws } = useScale();
-	console.log('LIST RENDER ', {
-		time: Date.now(),
-		count: myBooks,
-		ids: myBooks.map((b) => b._id),
-	});
 	const greeting = useMemo(() => {
 		const hour = new Date().getHours();
-
 		if (hour >= 5 && hour < 12) return 'Good Morning';
 		if (hour >= 12 && hour < 17) return 'Good Afternoon';
 		if (hour >= 17 && hour < 21) return 'Good Evening';
