@@ -110,6 +110,7 @@ const HomeScreen = () => {
 						style={{ marginTop: 20 }}
 						renderItem={(book) => {
 							const bkState = myBooksState.get(book.item.book_id);
+							const downloadStatus = book.item.downloaded ?? false;
 							return (
 								<BookItem
 									book={book}
@@ -120,6 +121,7 @@ const HomeScreen = () => {
 										progress: bkState?.progress,
 										updated_at: bkState?.updated_at,
 									}}
+									downloadStatus={downloadStatus}
 								/>
 							);
 						}}

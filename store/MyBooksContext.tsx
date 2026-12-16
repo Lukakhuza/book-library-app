@@ -37,8 +37,8 @@ const MyBooksContextProvider = ({ children }: Props) => {
 				const accessToken = await getItemAsync('accessToken');
 				if (!accessToken) return;
 				const myBooks = await apiGetMyBooks();
-				const checkedMyBooks = await checkIfDownloaded(myBooks);
-				setMyBooks(checkedMyBooks);
+				const checkedBooks = await checkIfDownloaded(myBooks);
+				setMyBooks(checkedBooks);
 				setMyBooksReady(true);
 			} catch (error) {
 				console.log(error);

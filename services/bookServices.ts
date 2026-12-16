@@ -3,6 +3,7 @@ import {
 	deleteAsync,
 	documentDirectory,
 	downloadAsync,
+	FileInfo,
 	FileSystemDownloadResult,
 	getInfoAsync,
 	makeDirectoryAsync,
@@ -160,10 +161,14 @@ export const getMyBooks = async (books: Book[], dirSpecifier: string) => {
 };
 
 export const checkIfDownloaded = async (books: Book[]) => {
-	// check if each of the books is in the file system and apply appropriate boolean in the downloaded field of each book.
 	const dirUri = documentDirectory + 'books/';
-	const dirInfo = await getInfoAsync(dirUri);
-	const fileUri = dirUri + books[0].fileName;
-	const fileInfo = await getInfoAsync(fileUri);
-	return books;
+	const checkedBooks = await Promise.all(
+		books.map(async (book) => {
+			const fileUri = dirUri + book.fileName;
+			const fileInfo = await getInfoAsync(fileUri);
+			return { ...book, downloaded: fileInfo.exists };
+		}),
+	);
+	console.log(checkedBooks);
+	return checkedBooks;
 };

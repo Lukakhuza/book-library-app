@@ -25,9 +25,10 @@ type BookData = {
 		progress: number;
 		updated_at: number;
 	};
+	downloadStatus: boolean;
 };
 
-export const BookItem = ({ book, bookState }: BookData) => {
+export const BookItem = ({ book, bookState, downloadStatus }: BookData) => {
 	const navigation: AppNavigationProp = useNavigation();
 	const { readingProgress } = useContext(BookContext);
 	const scale = useSharedValue(1);
@@ -66,6 +67,7 @@ export const BookItem = ({ book, bookState }: BookData) => {
 				onPress={handleOnPress}
 				style={[
 					styles.container,
+					{ opacity: downloadStatus ? 1 : 0.5 },
 					{
 						backgroundColor: bgElevated,
 						borderRadius: ms(20),
