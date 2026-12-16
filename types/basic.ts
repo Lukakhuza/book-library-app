@@ -27,5 +27,3 @@ export type ReaderLocation = {
 	start: LocationPoint;
 	end: LocationPoint;
 };
-
-export type SessionExpiredHandler = () => void;

@@ -1,12 +1,13 @@
-import { UserInputType } from '@app-types/user';
-import { apiFetch, url } from '@api/client.api';
+import { ApiError, apiFetch, url } from '@api/client.api';
+import { CreateUserResponse, User, UserInputType } from '@app-types/user';
+import { isApiErrorBody, isCreateUserResponse, isLoginUserResponse } from './helpers.api';
 
-export const apiCreateUser = async (user: UserInputType) => {
+export const apiCreateUser = async (user: UserInputType): Promise<CreateUserResponse> => {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), 10000);
 
 	try {
-		const response = await fetch(`${url}/create-user`, {
+		const response: Response = await fetch(`${url}/create-user`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -15,16 +16,20 @@ export const apiCreateUser = async (user: UserInputType) => {
 			signal: controller.signal,
 		});
 
-		const data = await response.json().catch(() => null);
+		const data: unknown = await response.json().catch(() => null);
 
 		if (!response.ok) {
-			throw Object.assign(new Error(data?.message ?? 'Something went wrong. Please try again.'), {
-				name: data?.error ?? 'REQUEST FAILED',
-				status: response.status,
-				fieldErrors: data?.fieldErrors,
-			});
+			const body = isApiErrorBody(data) ? data : undefined;
+			const error = new ApiError(body?.message ?? 'Something went wrong. Please try again.', response.status);
+			error.name = body?.error ?? 'REQUEST_FAILED';
+			throw error;
 		}
-		return data.userData;
+
+		if (!isCreateUserResponse(data)) {
+			throw new ApiError('INVALID RESPONSE', response.status);
+		}
+
+		return data;
 	} catch (err) {
 		if (err instanceof Error && err.name === 'AbortError') {
 			throw new Error('The request timed out. Please try again.');
@@ -40,7 +45,7 @@ export const apiLoginUser = async (credentials: { email: string; password: strin
 	const timer = setTimeout(() => controller.abort(), 10000);
 
 	try {
-		const response = await fetch(`${url}login-user`, {
+		const response: Response = await fetch(`${url}/login-user`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -49,14 +54,21 @@ export const apiLoginUser = async (credentials: { email: string; password: strin
 			signal: controller.signal,
 		});
 
-		const data = await response.json().catch(() => null);
+		const data: unknown = await response.json().catch(() => null);
 
 		if (!response.ok) {
-			throw Object.assign(new Error(data?.message ?? 'Something went wrong. Please try again.'), { name: data?.error ?? 'REQUEST_FAILED', status: response.status });
+			const body = isApiErrorBody(data) ? data : undefined;
+			const error = new ApiError(body?.message ?? 'Something went wrong. Please try again.', response.status);
+			error.name = body?.error ?? 'REQUEST_FAILED';
+			throw error;
 		}
+
+		if (!isLoginUserResponse(data)) {
+			throw new ApiError('INVALID RESPONSE', response.status);
+		}
+
 		return data;
 	} catch (err) {
-		console.log(err);
 		if (err instanceof Error && err.name === 'AbortError') {
 			throw new Error('The request timed out. Please try again.');
 		}
@@ -66,12 +78,10 @@ export const apiLoginUser = async (credentials: { email: string; password: strin
 	}
 };
 
-export const apiFetchCurrentUser = async () => {
-	const { userData } = await apiFetch(`/get-current-user`);
-	return userData;
+export const apiFetchCurrentUser = async (): Promise<User> => {
+	return await apiFetch<User>(`/get-current-user`);
 };
 
-export const deleteBookFromDatabase = async (bookId: string) => {
-	const result = await apiFetch(`/delete-book-from-database?bookId=${encodeURIComponent(bookId)}`, { method: 'DELETE' });
-	return result;
+export const deleteBookFromDatabase = async (bookId: string): Promise<void> => {
+	await apiFetch<void>(`/delete-book-from-database?bookId=${encodeURIComponent(bookId)}`, { method: 'DELETE' });
 };

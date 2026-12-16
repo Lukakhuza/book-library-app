@@ -1,5 +1,6 @@
-import { SessionExpiredHandler, Tokens } from '@app-types/basic';
+import { Tokens } from '@app-types/basic';
 import { getItemAsync, setItemAsync } from 'expo-secure-store';
+import { SessionExpiredHandler } from '@app-types/api';
 
 export const url = 'https://zw34pxnykg.execute-api.us-east-1.amazonaws.com';
 

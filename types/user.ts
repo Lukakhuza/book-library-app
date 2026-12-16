@@ -30,3 +30,20 @@ export type User = {
 	books: Book[];
 	__v?: number;
 };
+
+interface UserData {
+	firstName: string;
+	lastName: string;
+	email: string;
+	phoneNumber: string;
+}
+
+export interface CreateUserResponse {
+	userData: UserData;
+}
+
+export interface LoginUserResponse {
+	accessToken: string;
+	refreshToken: string;
+	userData: UserData;
+}
