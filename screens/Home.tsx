@@ -110,7 +110,7 @@ const HomeScreen = () => {
 						style={{ marginTop: 20 }}
 						renderItem={(book) => {
 							const bkState = myBooksState.get(book.item.book_id);
-							const downloadStatus = book.item.downloaded ?? false;
+							const downloadStatus = !!book.item.downloaded;
 							return (
 								<BookItem
 									book={book}

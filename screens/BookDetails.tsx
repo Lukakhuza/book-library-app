@@ -36,7 +36,7 @@ const BookDetailsScreen = ({ route }: BookRouteProps) => {
 	);
 
 	const downloaded = myBooks.some((book: Book) => {
-		return book?._id === currentBook?._id;
+		return book?._id === currentBook?._id && currentBook.downloaded;
 	});
 
 	const handleDownloadBook = async () => {
