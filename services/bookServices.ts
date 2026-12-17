@@ -169,6 +169,5 @@ export const checkIfDownloaded = async (books: Book[]) => {
 			return { ...book, downloaded: fileInfo.exists };
 		}),
 	);
-	console.log(checkedBooks);
 	return checkedBooks;
 };

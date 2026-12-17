@@ -10,9 +10,10 @@ import { useTheme } from '@store/ThemeContext';
 import { darkTheme } from '@theme/index';
 import LoadingOverlay from '@util/LoadingOverlay';
 import { debounce } from 'lodash';
-import { useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import x from 'react-native-mmkv';
 
 const ReaderScreen = () => {
 	const navigation = useNavigation<RootStackProp>();
@@ -37,7 +38,7 @@ const ReaderScreen = () => {
 		() =>
 			debounce(async (currentLocation: ReaderLocation) => {
 				const { cfi, location, percentage: progress } = currentLocation.start;
-				console.log(currentLocation, typeof currentLocation);
+				// console.log(currentLocation);
 				currentLoc.current = {
 					cfi,
 					location,
@@ -51,6 +52,7 @@ const ReaderScreen = () => {
 		useCallback(() => {
 			return () => {
 				const { cfi, location, progress } = currentLoc.current;
+				console.log('Hello');
 				const bookState: BookState = {
 					cfi: cfi,
 					location: location,
@@ -59,7 +61,7 @@ const ReaderScreen = () => {
 				};
 				updateMyBooksState(currentBook!.book_id, bookState);
 			};
-		}, [currentBook]),
+		}, [currentBook, updateMyBooksState]),
 	);
 
 	return (
