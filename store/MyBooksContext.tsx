@@ -1,5 +1,5 @@
 import { documentDirectory, getInfoAsync, readAsStringAsync, readDirectoryAsync } from 'expo-file-system';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Props } from '@app-types/basic';
 import { Book } from '@app-types/book';
 import { LibraryContext } from './LibraryContext';
@@ -62,7 +62,7 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		setMyBooks(books);
 	};
 
-	const updateMyBooksState = (bookId: string, bookState: BookState) => {
+	const updateMyBooksState = useCallback((bookId: string, bookState: BookState) => {
 		setMyBooksState((prev) => {
 			const next = new Map(prev);
 			const x = bookState;
@@ -76,7 +76,7 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		});
 		// setMyBooksState();
 		// setMyBooksState(bookState);
-	};
+	}, []);
 
 	const value = {
 		myBooks,

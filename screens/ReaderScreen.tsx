@@ -13,7 +13,8 @@ import { debounce } from 'lodash';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import x from 'react-native-mmkv';
+import { storage } from '@util/storage';
+import { syncToServer } from '@services/bookServices';
 
 const ReaderScreen = () => {
 	const navigation = useNavigation<RootStackProp>();
@@ -27,6 +28,7 @@ const ReaderScreen = () => {
 		cfi: '',
 		location: 0,
 		progress: 0,
+		updated_at: 0,
 	});
 
 	const onReaderLayout = (e: LayoutChangeEvent) => {
@@ -34,32 +36,40 @@ const ReaderScreen = () => {
 		setSize({ width, height });
 	};
 
-	const handleLocationChange = useMemo(
-		() =>
-			debounce(async (currentLocation: ReaderLocation) => {
-				const { cfi, location, percentage: progress } = currentLocation.start;
-				// console.log(currentLocation);
-				currentLoc.current = {
-					cfi,
-					location,
-					progress,
-				};
-			}, 3000),
-		[],
+	const bookId = currentBook?._id;
+	const handleLocationChange = useCallback(
+		(currentLocation: ReaderLocation) => {
+			if (!bookId) return;
+			// Get current location
+			const { cfi, location, percentage: progress } = currentLocation.start;
+			// combine all relevant data into bookState variable
+			const bookState = { cfi, location, progress, updated_at: Date.now() };
+			// Update useRef
+			currentLoc.current = bookState;
+			// Update local storage (MMKV)
+			storage.set(`progress:${bookId}`, JSON.stringify(bookState));
+			// Update the database
+			syncToServer(bookId, bookState);
+		},
+		[bookId],
 	);
 
 	useFocusEffect(
 		useCallback(() => {
 			return () => {
+				if (!bookId) return;
 				const { cfi, location, progress } = currentLoc.current;
-				console.log('Hello');
 				const bookState: BookState = {
 					cfi: cfi,
 					location: location,
 					progress: progress,
 					updated_at: Date.now(),
 				};
-				updateMyBooksState(currentBook!.book_id, bookState);
+				// Update local storage (MMKV)
+				storage.set(`progress:${currentBook!._id}`, JSON.stringify(bookState));
+				updateMyBooksState(currentBook!._id, bookState);
+				// Update the database
+				syncToServer(bookId, bookState);
 			};
 		}, [currentBook, updateMyBooksState]),
 	);

@@ -13,8 +13,10 @@ import {
 } from 'expo-file-system';
 import { DomUtils, parseDocument } from 'htmlparser2';
 import { fetchBook } from '@api/book.api';
-import { Book, DomArray, PageItem } from '@app-types/book';
+import { Book, BookState, DomArray, PageItem } from '@app-types/book';
 import { deleteBookFromDatabase } from '@api/users.api';
+import { useMemo } from 'react';
+import { debounce } from 'lodash';
 
 export const downloadBook = async (bookId: string) => {
 	try {
@@ -171,3 +173,11 @@ export const checkIfDownloaded = async (books: Book[]) => {
 	);
 	return checkedBooks;
 };
+
+export const syncToServer = debounce(
+	(bookId: string, bookState: BookState) => {
+		console.log(bookId, bookState);
+	},
+	3000,
+	{ maxWait: 15000 },
+);
