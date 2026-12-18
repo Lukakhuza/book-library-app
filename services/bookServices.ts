@@ -12,7 +12,7 @@ import {
 	writeAsStringAsync,
 } from 'expo-file-system';
 import { DomUtils, parseDocument } from 'htmlparser2';
-import { fetchBook } from '@api/book.api';
+import { apiSaveBookProgress, fetchBook } from '@api/book.api';
 import { Book, BookState, DomArray, PageItem } from '@app-types/book';
 import { deleteBookFromDatabase } from '@api/users.api';
 import { useMemo } from 'react';
@@ -176,7 +176,7 @@ export const checkIfDownloaded = async (books: Book[]) => {
 
 export const syncToServer = debounce(
 	(bookId: string, bookState: BookState) => {
-		console.log(bookId, bookState);
+		apiSaveBookProgress(bookId, bookState);
 	},
 	3000,
 	{ maxWait: 15000 },
