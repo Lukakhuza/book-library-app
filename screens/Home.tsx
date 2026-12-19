@@ -63,7 +63,7 @@ const HomeScreen = () => {
 	const [isPressed, setIsPressed] = useState(false);
 	const { width } = Dimensions.get('screen');
 	const navigation: AppNavigationProp = useNavigation();
-	const { myBooks, myBooksReady, myBooksState, isLoading: myBooksLoading } = useContext(MyBooksContext);
+	const { myBooks, myBooksReady, progressByBook, isLoading: myBooksLoading } = useContext(MyBooksContext);
 	// const [fontsLoaded] = useFonts({ Roboto_700Bold });
 	const { safeAreaInsets: insets } = useContext(LibraryContext);
 	const { theme, isDark, toggleTheme } = useTheme();
@@ -109,17 +109,19 @@ const HomeScreen = () => {
 						bounces={false}
 						style={{ marginTop: 20 }}
 						renderItem={(book) => {
-							const bkState = myBooksState.get(book.item.book_id);
+							// console.log();
+							const progress = progressByBook[book.item._id];
+							// const bkState = myBooksState.get(book.item.book_id);
 							const downloadStatus = !!book.item.downloaded;
 							return (
 								<BookItem
 									book={book}
 									bookState={{
-										book_id: book.item.book_id,
-										cfi: bkState?.cfi,
-										location: bkState?.location,
-										progress: bkState?.progress,
-										updated_at: bkState?.updated_at,
+										book_id: book.item._id,
+										cfi: progress?.cfi,
+										location: progress?.location,
+										progress: progress?.progress,
+										updated_at: progress?.updated_at,
 									}}
 									downloadStatus={downloadStatus}
 								/>

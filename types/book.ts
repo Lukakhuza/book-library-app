@@ -52,15 +52,23 @@ export type BookState = {
 	updated_at: number;
 };
 
+export type ProgressMap = Record<string, BookState>;
+
+export type MergeResult = {
+	merged: ProgressMap;
+	pushToServer: ProgressMap;
+	saveLocally: ProgressMap;
+};
+
 export type MyBooksContextType = {
 	myBooks: Book[];
 	myBooksReady: boolean;
-	myBooksState: Map<string, BookState>;
+	progressByBook: ProgressMap;
 	isLoading: boolean;
 	addToMyBooks: (book: Book) => void;
 	removeFromMyBooks: (fileName: string) => void;
 	updateMyBooks: (books: Book[]) => void;
-	updateMyBooksState: (bookId: string, bookState: BookState) => void;
+	updateProgressByBook: (bookId: string, bookState: BookState) => void;
 };
 
 type UpdateResult = {

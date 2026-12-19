@@ -13,10 +13,11 @@ import {
 } from 'expo-file-system';
 import { DomUtils, parseDocument } from 'htmlparser2';
 import { apiSaveBookProgress, fetchBook } from '@api/book.api';
-import { Book, BookState, DomArray, PageItem } from '@app-types/book';
+import { Book, BookState, DomArray, MergeResult, PageItem, ProgressMap } from '@app-types/book';
 import { deleteBookFromDatabase } from '@api/users.api';
 import { useMemo } from 'react';
 import { debounce } from 'lodash';
+import { storage } from '@util/storage';
 
 export const downloadBook = async (bookId: string) => {
 	try {
@@ -181,3 +182,54 @@ export const syncToServer = debounce(
 	3000,
 	{ maxWait: 15000 },
 );
+
+export const mergeProgress = (local: ProgressMap, remote: ProgressMap): MergeResult => {
+	const merged: ProgressMap = {};
+	const pushToServer: ProgressMap = {};
+	const saveLocally: ProgressMap = {};
+
+	const allBookIds = new Set([...Object.keys(local), ...Object.keys(remote)]);
+
+	for (const bookId of allBookIds) {
+		const l = local[bookId];
+		const r = remote[bookId];
+
+		if (l && !r) {
+			merged[bookId] = l;
+			pushToServer[bookId] = l;
+		} else if (r && !l) {
+			merged[bookId] = r;
+			saveLocally[bookId];
+		} else if (l && r) {
+			if (l.updated_at > r.updated_at) {
+				merged[bookId] = l;
+				pushToServer[bookId] = l;
+			} else if (r.updated_at > l.updated_at) {
+				merged[bookId] = r;
+				saveLocally[bookId] = r;
+			} else {
+				merged[bookId] = l;
+			}
+		}
+	}
+	return { merged, pushToServer, saveLocally };
+};
+
+export const readAllLocalProgress = (): ProgressMap => {
+	const PREFIX = 'progress:';
+	const map: ProgressMap = {};
+
+	for (const key of storage.getAllKeys()) {
+		if (!key.startsWith(PREFIX)) continue;
+
+		const raw = storage.getString(key);
+		if (!raw) continue;
+
+		try {
+			map[key.slice(PREFIX.length)] = JSON.parse(raw);
+		} catch (error) {
+			console.log(error);
+		}
+	}
+	return map;
+};

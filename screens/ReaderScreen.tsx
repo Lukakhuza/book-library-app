@@ -18,7 +18,7 @@ import { syncToServer } from '@services/bookServices';
 
 const ReaderScreen = () => {
 	const navigation = useNavigation<RootStackProp>();
-	const { myBooksState, updateMyBooksState } = useContext(MyBooksContext);
+	const { progressByBook, updateProgressByBook } = useContext(MyBooksContext);
 	const [isReady, setIsReady] = useState(false);
 	const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 	const { theme } = useTheme();
@@ -58,6 +58,7 @@ const ReaderScreen = () => {
 		useCallback(() => {
 			return () => {
 				if (!bookId) return;
+				if (!updateProgressByBook) return;
 				const { cfi, location, progress } = currentLoc.current;
 				const bookState: BookState = {
 					cfi: cfi,
@@ -67,11 +68,11 @@ const ReaderScreen = () => {
 				};
 				// Update local storage (MMKV)
 				storage.set(`progress:${currentBook!._id}`, JSON.stringify(bookState));
-				updateMyBooksState(currentBook!._id, bookState);
+				updateProgressByBook(currentBook!._id, bookState);
 				// Update the database
 				syncToServer(bookId, bookState);
 			};
-		}, [currentBook, updateMyBooksState]),
+		}, [currentBook, updateProgressByBook]),
 	);
 
 	return (
@@ -104,7 +105,7 @@ const ReaderScreen = () => {
 						src={currentBookObject}
 						fileSystem={useFileSystem}
 						defaultTheme={theme.readerTheme}
-						initialLocation={myBooksState.get(currentBook!.book_id)?.cfi || undefined}
+						initialLocation={progressByBook[currentBook!._id] || undefined}
 						width={size.width}
 						height={size.height}
 						renderLoadingFileComponent={() => <View style={styles.blank} />}

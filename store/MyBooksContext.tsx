@@ -1,25 +1,26 @@
 import { documentDirectory, getInfoAsync, readAsStringAsync, readDirectoryAsync } from 'expo-file-system';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Props } from '@app-types/basic';
-import { Book } from '@app-types/book';
+import { Book, ProgressMap } from '@app-types/book';
 import { LibraryContext } from './LibraryContext';
 import { deleteDatabaseAsync, openDatabaseAsync } from 'expo-sqlite';
-import { checkIfDownloaded, getMyBooks } from '@services/bookServices';
+import { checkIfDownloaded, getMyBooks, mergeProgress, readAllLocalProgress } from '@services/bookServices';
 import { BookState } from '@app-types/book';
 import { MyBooksContextType } from '@app-types/book';
 import { useAuth } from './AuthContext';
 import { getItemAsync } from 'expo-secure-store';
-import { apiGetMyBooks } from '@api/book.api';
+import { apiGetBooksProgress, apiGetMyBooks, apiSaveBookProgress } from '@api/book.api';
+import { storage } from '@util/storage';
 
 export const MyBooksContext = createContext<MyBooksContextType>({
 	myBooks: [],
 	myBooksReady: false,
-	myBooksState: new Map(),
+	progressByBook: {},
 	isLoading: false,
 	addToMyBooks: (book: Book) => {},
 	removeFromMyBooks: (fileName: string) => {},
 	updateMyBooks: (books: Book[]) => {},
-	updateMyBooksState: (bookId: string, bookState: BookState) => {},
+	updateProgressByBook: (bookId: string, bookState: BookState) => {},
 });
 
 const MyBooksContextProvider = ({ children }: Props) => {
@@ -28,7 +29,7 @@ const MyBooksContextProvider = ({ children }: Props) => {
 	const { user } = useAuth();
 	const { books } = useContext(LibraryContext);
 	const [myBooks, setMyBooks] = useState<Book[]>([]);
-	const [myBooksState, setMyBooksState] = useState<Map<string, BookState>>(new Map());
+	const [progressByBook, setProgressByBook] = useState<ProgressMap>(readAllLocalProgress);
 
 	useEffect(() => {
 		if (!books?.length || !user) return;
@@ -49,6 +50,31 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		load();
 	}, [books, user]);
 
+	useEffect(() => {
+		if (!user) return;
+
+		const load = async () => {
+			try {
+				const data = await apiGetBooksProgress();
+				const remote: ProgressMap = Object.fromEntries(data.map(({ bookId, ...state }) => [bookId, state]));
+				const local = readAllLocalProgress();
+				const { merged, pushToServer, saveLocally } = mergeProgress(local, remote);
+				setProgressByBook(merged);
+
+				for (const [bookId, state] of Object.entries(saveLocally)) {
+					storage.set(`progress:${bookId}`, JSON.stringify(state));
+				}
+
+				for (const [bookId, state] of Object.entries(pushToServer)) {
+					apiSaveBookProgress(bookId, state).catch((err) => console.warn('Push failed', bookId, err));
+				}
+			} catch (err) {
+				console.warn('Could not load progress from server', err);
+			}
+		};
+		load();
+	}, [user]);
+
 	const addToMyBooks = (book: Book) => {
 		// setMyBooks((prev) => prev.some((b)=> b._id === book._id) ? [...prev, book]);
 		setMyBooks((prev) => (prev.some((b) => b._id === book._id) ? prev : [...prev, book]));
@@ -62,30 +88,29 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		setMyBooks(books);
 	};
 
-	const updateMyBooksState = useCallback((bookId: string, bookState: BookState) => {
-		setMyBooksState((prev) => {
-			const next = new Map(prev);
-			const x = bookState;
-			next.set(bookId, {
-				cfi: x.cfi,
-				location: x.location,
-				progress: x.progress,
-				updated_at: Date.now(),
-			});
-			return next;
+	const updateProgressByBook = useCallback((bookId: string, bookProgress: BookState) => {
+		setProgressByBook((prev) => {
+			// const next = new Map(prev);
+			// const x = bookProgress;
+			// next.set(bookId, {
+			// 	cfi: x.cfi,
+			// 	location: x.location,
+			// 	// progress: x.progress,
+			// 	updated_at: Date.now(),
+			// });
+			// console.log(prev);
+			return prev;
 		});
-		// setMyBooksState();
-		// setMyBooksState(bookState);
 	}, []);
 
 	const value = {
 		myBooks,
-		myBooksState,
+		progressByBook,
 		myBooksReady,
 		addToMyBooks,
 		removeFromMyBooks,
 		updateMyBooks,
-		updateMyBooksState,
+		setProgressByBook,
 		isLoading,
 	};
 

@@ -13,6 +13,10 @@ export const apiGetMyBooks = async (): Promise<Book[]> => {
 	return await apiFetch<Book[]>('/get-books-by-userId');
 };
 
+export const apiGetBooksProgress = async (): Promise<BookState[]> => {
+	return await apiFetch<BookState[]>('/get-books-progress');
+};
+
 export const apiSaveBookProgress = async (bookId: string, bookState: BookState): Promise<void> => {
 	const data = { ...bookState, bookId };
 	return await apiFetch<void>('/save-book-progress', {
