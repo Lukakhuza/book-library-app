@@ -111,8 +111,10 @@ const HomeScreen = () => {
 						renderItem={(book) => {
 							// console.log();
 							const progress = progressByBook[book.item._id];
+							console.log('Test 6', progress);
 							// const bkState = myBooksState.get(book.item.book_id);
 							const downloadStatus = !!book.item.downloaded;
+							console.log(book.item._id);
 							return (
 								<BookItem
 									book={book}

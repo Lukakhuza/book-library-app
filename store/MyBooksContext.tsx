@@ -56,6 +56,8 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		const load = async () => {
 			try {
 				const data = await apiGetBooksProgress();
+				console.log('Test 0', data);
+
 				const remote: ProgressMap = Object.fromEntries(data.map(({ bookId, ...state }) => [bookId, state]));
 				const local = readAllLocalProgress();
 				const { merged, pushToServer, saveLocally } = mergeProgress(local, remote);
@@ -74,6 +76,8 @@ const MyBooksContextProvider = ({ children }: Props) => {
 		};
 		load();
 	}, [user]);
+
+	console.log('Test 5', progressByBook);
 
 	const addToMyBooks = (book: Book) => {
 		// setMyBooks((prev) => prev.some((b)=> b._id === book._id) ? [...prev, book]);

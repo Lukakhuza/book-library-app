@@ -59,6 +59,8 @@ export const BookItem = ({ book, bookState, downloadStatus }: BookData) => {
 		});
 	};
 
+	console.log('Test 7', bookState.progress);
+
 	return (
 		<Animated.View style={[animatedStyle]}>
 			<Pressable

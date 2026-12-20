@@ -105,13 +105,14 @@ const ReaderScreen = () => {
 						src={currentBookObject}
 						fileSystem={useFileSystem}
 						defaultTheme={theme.readerTheme}
-						initialLocation={progressByBook[currentBook!._id] || undefined}
+						initialLocation={progressByBook[currentBook!._id].cfi || undefined}
 						width={size.width}
 						height={size.height}
 						renderLoadingFileComponent={() => <View style={styles.blank} />}
 						renderOpeningBookComponent={() => <View style={styles.blank} />}
 						onReady={() => setIsReady(true)}
 						onLocationChange={(_total: number, currentLocation: ReaderLocation) => {
+							console.log('x', typeof currentLocation.end);
 							handleLocationChange(currentLocation);
 						}}
 					/>
